@@ -2,9 +2,8 @@
 
 import { eliminarOrden } from "@/app/actions";
 
-// Este es el único componente de cliente del proyecto.
-// Existe por una razón concreta: `window.confirm` solo se puede usar en el
-// navegador. Sin esto, un clic borraría la orden sin preguntar.
+// Este componente de cliente existe por una razón concreta: `window.confirm`
+// solo se puede usar en el navegador. Sin esto, un clic borraría la orden sin preguntar.
 //
 // La acción de borrar sigue viviendo en el servidor: acá solo se confirma.
 

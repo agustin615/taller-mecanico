@@ -51,7 +51,7 @@ export default async function Page(props: PageProps<"/">) {
     { etiqueta: "Órdenes abiertas", valor: String(abiertas) },
     { etiqueta: "En reparación", valor: String(enReparacion) },
     { etiqueta: "Listas para entregar", valor: String(listas) },
-    { etiqueta: "Facturado este mes", valor: formatearMonto(facturado) },
+    { etiqueta: "Facturado (entregadas)", valor: formatearMonto(facturado) },
   ];
 
   return (

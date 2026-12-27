@@ -13,6 +13,7 @@ test("destinoSeguro solo permite rutas internas", () => {
   assert.equal(destinoSeguro("/"), "/");
   assert.equal(destinoSeguro("/ordenes/5?estado=listo"), "/ordenes/5?estado=listo");
   assert.equal(destinoSeguro("//evil.com"), "/");
+  assert.equal(destinoSeguro("/\\\\evil.com"), "/");
   assert.equal(destinoSeguro("https://evil.com"), "/");
   assert.equal(destinoSeguro("javascript:alert(1)"), "/");
 });

@@ -17,8 +17,10 @@ export function credencialesValidas(usuario: string, clave: string) {
   return usuario === USUARIO_DEMO && clave === CLAVE_DEMO;
 }
 
-// Evita que el login sirva de puente hacia otro sitio ("//evil.com").
+// Evita que el login sirva de puente hacia otro sitio ("//evil.com" o "/\\evil.com").
 export function destinoSeguro(destino: string) {
-  if (!destino.startsWith("/") || destino.startsWith("//")) return "/";
+  if (!destino.startsWith("/") || destino.startsWith("//") || destino.includes("\\")) {
+    return "/";
+  }
   return destino;
 }

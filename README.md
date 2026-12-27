@@ -99,7 +99,7 @@ Hay **dos componentes de cliente**, los mínimos para la UX: `components/form-or
 
 ## Cambio rápido de estado
 
-Desde el listado, cada orden tiene un botón que la hace avanzar un paso (`En espera → En reparación → Listo → Entregado`) mediante la server action `cambiarEstado`. No hace falta entrar a editar ni hay JavaScript de cliente: el botón envía `id` y el estado siguiente, y la acción vuelve a validar ambos antes de actualizar. `Editar` sigue sirviendo para elegir cualquier estado directamente.
+Desde el listado, cada orden tiene un botón que la hace avanzar un paso (`En espera → En reparación → Listo → Entregado`) mediante la server action `cambiarEstado`. No hace falta entrar a editar ni hay JavaScript de cliente: el botón envía `id` y el estado siguiente, y la acción consulta el estado actual y comprueba que el salto sea exactamente el siguiente antes de actualizar. `Editar` sigue sirviendo para elegir cualquier estado directamente.
 
 El flujo vive en `lib/ordenes.ts` (`SIGUIENTE_ESTADO`) y tiene tests propios en `tests/ordenes.test.ts`.
 
@@ -148,6 +148,7 @@ Publicada en Vercel (<https://taller-mecanico-rust.vercel.app>), conectada al re
 | v7 | Validación centralizada y tests unitarios |
 | v8 | Botones para avanzar el estado desde el listado |
 | v9 | Errores de validación dentro del formulario (`useActionState`) |
+| v10 | Limpieza: rótulo de facturado, fechas con año y validación estricta de transiciones |
 
 ## Próximos pasos
 

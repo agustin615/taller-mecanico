@@ -25,4 +25,5 @@ test("cada estado avanza hacia entregado en tres pasos", () => {
   assert.deepEqual(pasos, ["Iniciar reparación", "Marcar listo", "Entregar"]);
   assert.equal(estado, "entregado");
   assert.equal(SIGUIENTE_ESTADO.entregado, undefined);
+  assert.notEqual(SIGUIENTE_ESTADO["en-espera"]?.estado, "entregado");
 });

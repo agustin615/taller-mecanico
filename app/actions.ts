@@ -2,14 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   COOKIE_SESION,
   VALOR_SESION,
   credencialesValidas,
   destinoSeguro,
 } from "@/lib/auth";
-import { esEstado } from "@/lib/ordenes";
+import { SIGUIENTE_ESTADO, esEstado } from "@/lib/ordenes";
 import { prisma } from "@/lib/prisma";
 import { leerDatos, leerId, type EstadoFormulario } from "@/lib/validacion";
 
@@ -119,8 +119,11 @@ export async function eliminarOrden(formData: FormData) {
   await exigirSesion();
 
   const id = leerId(formData);
+  const borrada = await prisma.orden.deleteMany({ where: { id } });
 
-  await prisma.orden.delete({ where: { id } });
+  if (borrada.count === 0) {
+    notFound();
+  }
 
   revalidatePath("/");
   redirect("/");
@@ -128,6 +131,8 @@ export async function eliminarOrden(formData: FormData) {
 
 // Avanza una orden al siguiente estado desde el listado.
 // No redirige: se queda en la misma página (y conserva el filtro de la URL).
+// El estado enviado por el formulario es editable por quien lo envía,
+// así que se comprueba contra el estado actual de la base antes de actualizar.
 export async function cambiarEstado(formData: FormData) {
   await exigirSesion();
 
@@ -136,6 +141,16 @@ export async function cambiarEstado(formData: FormData) {
 
   if (!esEstado(estado)) {
     throw new Error("El estado no es válido.");
+  }
+
+  const orden = await prisma.orden.findUnique({ where: { id } });
+
+  if (!orden || !esEstado(orden.estado)) {
+    notFound();
+  }
+
+  if (SIGUIENTE_ESTADO[orden.estado]?.estado !== estado) {
+    throw new Error("Solo se puede avanzar al siguiente estado.");
   }
 
   await prisma.orden.update({ where: { id }, data: { estado } });
