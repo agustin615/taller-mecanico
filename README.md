@@ -12,6 +12,7 @@ Un solo flujo, bien resuelto: registrar la entrada de un vehículo, seguir su re
 - Alta y edición con un formulario compartido, validación centralizada y errores mostrados dentro del formulario.
 - Avance de estado en un clic desde la tabla: `En espera → En reparación → Listo → Entregado`.
 - Aviso al cliente por WhatsApp (`wa.me`) cuando la orden queda *Listo*, con el mensaje ya redactado.
+- Comprobante imprimible de cada orden (con CSS `@media print`, sin librerías de PDF).
 - Borrado con confirmación.
 - Login mínimo de demo para que un visitante no destruya los datos de ejemplo.
 
@@ -37,17 +38,20 @@ Abrir <http://localhost:3000>.
 | `app/page.tsx` | Listado de órdenes, resumen y filtros |
 | `app/ordenes/nueva/page.tsx` | Página de nueva orden |
 | `app/ordenes/[id]/page.tsx` | Página de edición y borrado |
+| `app/ordenes/[id]/imprimir/page.tsx` | Comprobante imprimible de una orden |
 | `app/not-found.tsx` | Pantalla 404 |
 | `app/actions.ts` | Server actions: crear, actualizar, eliminar, cambiar estado, entrar y salir |
 | `app/login/page.tsx` | Pantalla de entrada a la demo |
 | `proxy.ts` | Redirige a `/login` si no hay sesión |
 | `components/form-orden.tsx` | Formulario compartido por alta y edición |
 | `components/boton-eliminar.tsx` | Botón de borrar con confirmación |
+| `components/boton-imprimir.tsx` | Botón que llama a `window.print()` |
 | `components/enlace-whatsapp.tsx` | Link de aviso cuando la orden está lista |
 | `lib/auth.ts` | Credenciales de la demo y nombre de la cookie |
 | `lib/validacion.ts` | Validación pura de formularios (sin Next ni base de datos) |
 | `lib/busqueda.ts` | Normalización y coincidencia de la búsqueda |
 | `lib/prisma.ts` | Conexión única a la base de datos |
+| `lib/ordenes-db.ts` | Lectura de una orden por id (compartida por edición e impresión) |
 | `lib/ordenes.ts` | Tipos (`Orden`, `Estado`) y datos de ejemplo |
 | `lib/formato.ts` | Formateo de montos y fechas |
 | `lib/whatsapp.ts` | Mensaje y link `wa.me` para avisar al cliente |
@@ -99,7 +103,7 @@ Las acciones de alta y edición usan la misma validación (`leerDatos` en `lib/v
 | `eliminarOrden` | Borrado desde `/ordenes/[id]` |
 | `cambiarEstado` | Botón de avance en el listado |
 
-Hay **dos componentes de cliente**, los mínimos para la UX: `components/form-orden.tsx` (`useActionState` para mostrar el error de validación y el estado "Guardando...") y `components/boton-eliminar.tsx` (`window.confirm` antes de borrar). Todo lo demás se renderiza en el servidor.
+Hay **tres componentes de cliente**, cada uno por una razón concreta: `components/form-orden.tsx` (`useActionState` para el error y el estado "Guardando..."), `components/boton-eliminar.tsx` (`window.confirm`) y `components/boton-imprimir.tsx` (`window.print()`). Todo lo demás se renderiza en el servidor.
 
 ## Cambio rápido de estado
 
@@ -108,6 +112,12 @@ Desde el listado, cada orden tiene un botón que la hace avanzar un paso (`En es
 El flujo vive en `lib/ordenes.ts` (`SIGUIENTE_ESTADO`) y tiene tests propios en `tests/ordenes.test.ts`.
 
 Cuando la orden llega a **Listo** aparece un link **WhatsApp** en el listado y en la página de edición. Usa `https://wa.me/?text=...` con el mensaje armado en `lib/whatsapp.ts` (cliente, patente, vehículo y monto): abre WhatsApp para elegir el contacto, sin guardar teléfonos ni usar la API oficial.
+
+## Comprobante imprimible
+
+Desde la página de edición se abre `/ordenes/[id]/imprimir`: una vista limpia con los datos de la orden y el total, pensada para imprimir o guardar como PDF. El botón **Imprimir comprobante** llama a `window.print()` y los controles se ocultan con `print:hidden`; `app/globals.css` define el margen de la hoja. Sin librerías de PDF ni generación de archivos en el servidor.
+
+La lectura de la orden por id está compartida en `lib/ordenes-db.ts`, para que edición e impresión validen el id y el estado de la misma manera.
 
 ## Login de la demo
 
@@ -157,8 +167,8 @@ Publicada en Vercel (<https://taller-mecanico-rust.vercel.app>), conectada al re
 | v10 | Limpieza: rótulo de facturado, fechas con año y validación estricta de transiciones |
 | v11 | Aviso al cliente por WhatsApp con link `wa.me` |
 | v12 | Búsqueda por patente o cliente por URL, combinable con los filtros |
+| v13 | Comprobante imprimible de cada orden (`@media print`) |
 
 ## Próximos pasos
 
-1. Comprobante imprimible de cada orden (`@media print`, sin librerías).
-2. Preparar qué contar en una entrevista sobre las decisiones del proyecto.
+1. Preparar qué contar en una entrevista sobre las decisiones del proyecto.

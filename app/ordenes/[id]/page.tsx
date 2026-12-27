@@ -1,36 +1,17 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { actualizarOrden } from "@/app/actions";
 import { BotonEliminar } from "@/components/boton-eliminar";
 import { EnlaceWhatsapp } from "@/components/enlace-whatsapp";
 import { FormOrden } from "@/components/form-orden";
 import { formatearFecha, formatearMonto } from "@/lib/formato";
-import { esEstado, type Orden } from "@/lib/ordenes";
-import { prisma } from "@/lib/prisma";
+import { ordenPorId } from "@/lib/ordenes-db";
 
 // Lee el id de la URL y la orden desde la base en cada request.
 export const instant = false;
 
 export default async function EditarOrden(props: PageProps<"/ordenes/[id]">) {
   const { id } = await props.params;
-
-  // La URL es texto: si alguien entra a /ordenes/abc, no es un id válido.
-  const numero = Number(id);
-
-  if (!Number.isInteger(numero) || numero <= 0) {
-    notFound();
-  }
-
-  const fila = await prisma.orden.findUnique({ where: { id: numero } });
-
-  if (!fila) {
-    notFound();
-  }
-
-  const orden: Orden = {
-    ...fila,
-    estado: esEstado(fila.estado) ? fila.estado : "en-espera",
-  };
+  const orden = await ordenPorId(id);
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 py-10">
@@ -38,11 +19,21 @@ export default async function EditarOrden(props: PageProps<"/ordenes/[id]">) {
         ← Volver a las órdenes
       </Link>
 
-      <h1 className="mt-4 text-2xl font-bold tracking-tight">Orden #{orden.id}</h1>
-      <p className="mt-1 text-sm text-slate-500">
-        {orden.patente} · {orden.cliente} · ingreso {formatearFecha(orden.ingreso)} ·{" "}
-        {formatearMonto(orden.monto)}
-      </p>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Orden #{orden.id}</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {orden.patente} · {orden.cliente} · ingreso {formatearFecha(orden.ingreso)} ·{" "}
+            {formatearMonto(orden.monto)}
+          </p>
+        </div>
+        <Link
+          href={`/ordenes/${orden.id}/imprimir`}
+          className="rounded-[10px] border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          Comprobante imprimible
+        </Link>
+      </div>
 
       <FormOrden accion={actualizarOrden} orden={orden} textoBoton="Guardar cambios" />
 
