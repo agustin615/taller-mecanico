@@ -1,12 +1,58 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import {
+  COOKIE_SESION,
+  VALOR_SESION,
+  credencialesValidas,
+  destinoSeguro,
+} from "@/lib/auth";
 import { esEstado } from "@/lib/ordenes";
 import { prisma } from "@/lib/prisma";
 
 // Se ejecutan en el servidor cuando alguien envía un formulario.
 // Validan los datos, tocan la base y vuelven a la lista.
+
+// Segunda barrera: el proxy ya filtra los requests, pero cada acción
+// vuelve a revisar la cookie antes de tocar la base.
+async function exigirSesion() {
+  const sesion = (await cookies()).get(COOKIE_SESION)?.value;
+
+  if (sesion !== VALOR_SESION) {
+    throw new Error("No autorizado.");
+  }
+}
+
+// --- Entrar y salir de la demo ---
+
+export async function entrar(formData: FormData) {
+  const usuario = String(formData.get("usuario") ?? "").trim();
+  const clave = String(formData.get("clave") ?? "");
+  const destino = destinoSeguro(String(formData.get("destino") ?? "/"));
+
+  if (!credencialesValidas(usuario, clave)) {
+    redirect(`/login?error=1&destino=${encodeURIComponent(destino)}`);
+  }
+
+  const cookieStore = await cookies();
+  cookieStore.set(COOKIE_SESION, VALOR_SESION, {
+    httpOnly: true, // el JavaScript de la página no puede leerla
+    secure: process.env.NODE_ENV === "production", // solo por HTTPS en producción
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 8, // 8 horas
+  });
+
+  redirect(destino);
+}
+
+export async function salir() {
+  (await cookies()).delete(COOKIE_SESION);
+  redirect("/login");
+}
+
 
 // Lee y valida los campos del formulario.
 // Lo usan tanto el alta como la edición: así las reglas viven en un solo lugar.
@@ -45,6 +91,8 @@ function leerId(formData: FormData) {
 }
 
 export async function crearOrden(formData: FormData) {
+  await exigirSesion();
+
   const datos = leerDatos(formData);
 
   await prisma.orden.create({
@@ -59,6 +107,8 @@ export async function crearOrden(formData: FormData) {
 }
 
 export async function actualizarOrden(formData: FormData) {
+  await exigirSesion();
+
   const id = leerId(formData);
   const datos = leerDatos(formData);
 
@@ -73,6 +123,8 @@ export async function actualizarOrden(formData: FormData) {
 }
 
 export async function eliminarOrden(formData: FormData) {
+  await exigirSesion();
+
   const id = leerId(formData);
 
   await prisma.orden.delete({ where: { id } });

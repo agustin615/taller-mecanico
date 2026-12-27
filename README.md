@@ -27,9 +27,12 @@ Abrir <http://localhost:3000>.
 | `app/ordenes/nueva/page.tsx` | Página de nueva orden |
 | `app/ordenes/[id]/page.tsx` | Página de edición y borrado |
 | `app/not-found.tsx` | Pantalla 404 |
-| `app/actions.ts` | Server actions: crear, actualizar y eliminar |
+| `app/actions.ts` | Server actions: crear, actualizar, eliminar, entrar y salir |
+| `app/login/page.tsx` | Pantalla de entrada a la demo |
+| `proxy.ts` | Redirige a `/login` si no hay sesión |
 | `components/form-orden.tsx` | Formulario compartido por alta y edición |
 | `components/boton-eliminar.tsx` | Botón de borrar con confirmación |
+| `lib/auth.ts` | Credenciales de la demo y nombre de la cookie |
 | `lib/prisma.ts` | Conexión única a la base de datos |
 | `lib/ordenes.ts` | Tipos (`Orden`, `Estado`) y datos de ejemplo |
 | `lib/formato.ts` | Formateo de montos y fechas |
@@ -80,6 +83,21 @@ Las tres acciones usan la misma validación (`leerDatos`), así las reglas viven
 
 El borrado pide confirmación con `window.confirm`, por eso `components/boton-eliminar.tsx` es el único componente de cliente del proyecto.
 
+## Login de la demo
+
+La app está publicada, así que tiene una puerta simple para que un visitante no borre los datos de ejemplo al abrir el link:
+
+- **Usuario:** `demo`
+- **Clave:** `demo123`
+
+Las credenciales están a la vista en `/login` a propósito. Al entrar, `entrar` guarda una cookie `httpOnly` y `proxy.ts` deja pasar los requests mientras la cookie exista; `salir` la elimina. Las acciones de escritura también revisan la cookie antes de tocar la base.
+
+**Aclaración honesta:** esto **no es autenticación de producción**. No hay usuarios en la base, ni hash de contraseñas, ni expiración de sesión del lado del servidor. Es una compuerta para una demo pública, no un sistema de cuentas real. Si este proyecto se convirtiera en un producto real, el siguiente paso sería reemplazarla por un proveedor de identidad (por ejemplo Auth.js) y guardar usuarios con contraseñas hasheadas.
+
+## Deploy
+
+Publicada en Vercel (<https://taller-mecanico-rust.vercel.app>), conectada al repositorio y a la misma base de Neon. Cada push a `main` dispara un deploy automático.
+
 ## Historial
 
 | Versión | Tecnología |
@@ -89,9 +107,10 @@ El borrado pide confirmación con `window.confirm`, por eso `components/boton-el
 | v3 | Base de datos SQLite con Prisma |
 | v4 | Editar y eliminar órdenes (CRUD completo) |
 | v5 | PostgreSQL en Neon (misma base en local y en producción) |
+| v6 | Deploy en Vercel y login mínimo para la demo pública |
 
 ## Próximos pasos
 
-1. Deploy en Vercel.
-2. Tests del flujo de creación y edición.
-3. Login mínimo para la demo pública.
+1. Tests del flujo de creación y edición.
+2. Botones para cambiar el estado de una orden desde el listado.
+3. Mostrar el proyecto a un taller real y ajustar según su feedback.

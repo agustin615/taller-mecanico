@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { salir } from "./actions";
 import { formatearFecha, formatearMonto } from "@/lib/formato";
 import { ESTADOS, esEstado, type Estado, type Orden } from "@/lib/ordenes";
 import { prisma } from "@/lib/prisma";
@@ -61,12 +62,23 @@ export default async function Page(props: PageProps<"/">) {
           <p className="text-sm text-slate-500">Órdenes de trabajo</p>
         </div>
 
-        <Link
-          href="/ordenes/nueva"
-          className="rounded-[10px] bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
-        >
-          + Nueva orden
-        </Link>
+        <div className="flex items-center gap-3">
+          <form action={salir}>
+            <button
+              type="submit"
+              className="rounded-[10px] border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+            >
+              Salir
+            </button>
+          </form>
+
+          <Link
+            href="/ordenes/nueva"
+            className="rounded-[10px] bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+          >
+            + Nueva orden
+          </Link>
+        </div>
       </header>
 
       <section className="mb-7 grid grid-cols-2 gap-4 lg:grid-cols-4">
