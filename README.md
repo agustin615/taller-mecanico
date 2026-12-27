@@ -1,8 +1,18 @@
 # Taller Ramírez
 
-Sistema de órdenes de trabajo para un taller mecánico.
+Sistema de órdenes de trabajo para un taller mecánico. **Demo pública:** <https://taller-mecanico-rust.vercel.app> · **Usuario:** `demo` · **Clave:** `demo123`
 
-**Stack:** Next.js 16 · TypeScript · Tailwind CSS · Prisma 7 · PostgreSQL
+Un solo flujo, bien resuelto: registrar la entrada de un vehículo, seguir su reparación y cerrar la orden. Pensado como proyecto de portfolio, construido por etapas.
+
+**Stack:** Next.js 16 · TypeScript · Tailwind CSS · Prisma 7 · PostgreSQL (Neon) · Vercel
+
+## Qué hace
+
+- Listado de órdenes con resumen (abiertas, en reparación, listas, facturado) y filtros por estado por URL.
+- Alta y edición con un formulario compartido y validación centralizada.
+- Avance de estado en un clic desde la tabla: `En espera → En reparación → Listo → Entregado`.
+- Borrado con confirmación.
+- Login mínimo de demo para que un visitante no destruya los datos de ejemplo.
 
 ## Cómo correrlo
 
@@ -40,6 +50,7 @@ Abrir <http://localhost:3000>.
 | `prisma/schema.prisma` | Modelo de datos |
 | `prisma/seed.ts` | Carga inicial de datos |
 | `prisma7.config.ts` | Configuración del CLI de Prisma |
+| `tests/` | Tests unitarios de validación, estados y login |
 
 ## Base de datos
 
@@ -74,13 +85,14 @@ npm run db:migrate
 
 No hay llamadas a una API: el formulario habla directo con el servidor.
 
-Las tres acciones usan la misma validación (`leerDatos`), así las reglas viven en un solo lugar:
+Las acciones de alta y edición usan la misma validación (`leerDatos` en `lib/validacion.ts`), así las reglas viven en un solo lugar:
 
 | Acción | Cuándo se usa |
 |---|---|
 | `crearOrden` | Alta en `/ordenes/nueva` |
 | `actualizarOrden` | Edición en `/ordenes/[id]` |
 | `eliminarOrden` | Borrado desde `/ordenes/[id]` |
+| `cambiarEstado` | Botón de avance en el listado |
 
 El borrado pide confirmación con `window.confirm`, por eso `components/boton-eliminar.tsx` es el único componente de cliente del proyecto.
 
@@ -112,6 +124,15 @@ Usa el runner incluido en Node (`node --test` vía `tsx`), sin dependencias nuev
 ## Deploy
 
 Publicada en Vercel (<https://taller-mecanico-rust.vercel.app>), conectada al repositorio y a la misma base de Neon. Cada push a `main` dispara un deploy automático.
+
+`npm run build` ejecuta `prisma generate && next build`: Vercel no tiene el cliente de Prisma generado (no se versiona), así que hay que generarlo durante el build.
+
+## Decisiones y alcance
+
+- **Server actions en vez de una API REST:** el formulario habla directo con el servidor; menos código y sin estado del lado del cliente.
+- **Una sola base (Neon) para local y producción:** Vercel no conserva archivos entre requests, así que SQLite servía para aprender pero no para publicar.
+- **Filtros en la URL:** `?estado=...` es compartible y no necesita JavaScript.
+- **Fuera del MVP a propósito:** facturación electrónica (SII), multi-sucursal, control de costos de inventario e integración con la API de WhatsApp. Mantener un solo flujo permite que el proyecto sea legible y terminable.
 
 ## Historial
 
