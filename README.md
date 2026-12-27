@@ -33,6 +33,7 @@ Abrir <http://localhost:3000>.
 | `components/form-orden.tsx` | Formulario compartido por alta y edición |
 | `components/boton-eliminar.tsx` | Botón de borrar con confirmación |
 | `lib/auth.ts` | Credenciales de la demo y nombre de la cookie |
+| `lib/validacion.ts` | Validación pura de formularios (sin Next ni base de datos) |
 | `lib/prisma.ts` | Conexión única a la base de datos |
 | `lib/ordenes.ts` | Tipos (`Orden`, `Estado`) y datos de ejemplo |
 | `lib/formato.ts` | Formateo de montos y fechas |
@@ -94,6 +95,14 @@ Las credenciales están a la vista en `/login` a propósito. Al entrar, `entrar`
 
 **Aclaración honesta:** esto **no es autenticación de producción**. No hay usuarios en la base, ni hash de contraseñas, ni expiración de sesión del lado del servidor. Es una compuerta para una demo pública, no un sistema de cuentas real. Si este proyecto se convirtiera en un producto real, el siguiente paso sería reemplazarla por un proveedor de identidad (por ejemplo Auth.js) y guardar usuarios con contraseñas hasheadas.
 
+## Tests
+
+```bash
+npm test
+```
+
+Usa el runner incluido en Node (`node --test` vía `tsx`), sin dependencias nuevas ni base de datos. Cubre las reglas de validación de órdenes (`lib/validacion.ts`), las credenciales y el chequeo de redirecciones seguras (`lib/auth.ts`).
+
 ## Deploy
 
 Publicada en Vercel (<https://taller-mecanico-rust.vercel.app>), conectada al repositorio y a la misma base de Neon. Cada push a `main` dispara un deploy automático.
@@ -108,9 +117,9 @@ Publicada en Vercel (<https://taller-mecanico-rust.vercel.app>), conectada al re
 | v4 | Editar y eliminar órdenes (CRUD completo) |
 | v5 | PostgreSQL en Neon (misma base en local y en producción) |
 | v6 | Deploy en Vercel y login mínimo para la demo pública |
+| v7 | Validación centralizada y tests unitarios |
 
 ## Próximos pasos
 
-1. Tests del flujo de creación y edición.
-2. Botones para cambiar el estado de una orden desde el listado.
-3. Mostrar el proyecto a un taller real y ajustar según su feedback.
+1. Botones para cambiar el estado de una orden desde el listado.
+2. Mostrar el proyecto a un taller real y ajustar según su feedback.
