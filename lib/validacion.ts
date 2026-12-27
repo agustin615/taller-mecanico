@@ -12,6 +12,9 @@ export type DatosOrden = {
   monto: number;
 };
 
+// Estado que devuelven las server actions del formulario.
+export type EstadoFormulario = { error: string | null };
+
 const LIMITE = {
   patente: 6,
   cliente: 80,

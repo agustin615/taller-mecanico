@@ -9,7 +9,7 @@ Un solo flujo, bien resuelto: registrar la entrada de un vehículo, seguir su re
 ## Qué hace
 
 - Listado de órdenes con resumen (abiertas, en reparación, listas, facturado) y filtros por estado por URL.
-- Alta y edición con un formulario compartido y validación centralizada.
+- Alta y edición con un formulario compartido, validación centralizada y errores mostrados dentro del formulario.
 - Avance de estado en un clic desde la tabla: `En espera → En reparación → Listo → Entregado`.
 - Borrado con confirmación.
 - Login mínimo de demo para que un visitante no destruya los datos de ejemplo.
@@ -81,7 +81,8 @@ npm run db:migrate
 
 1. El formulario envía los datos a una **server action** (`app/actions.ts`).
 2. La acción valida los datos y los guarda con Prisma.
-3. `revalidatePath("/")` refresca el listado y `redirect("/")` vuelve a la tabla.
+3. Si la validación falla, devuelve `{ error }` y `useActionState` lo muestra dentro del formulario, sin perder lo que el usuario escribió.
+4. Si todo está bien, `revalidatePath("/")` refresca el listado y `redirect("/")` vuelve a la tabla.
 
 No hay llamadas a una API: el formulario habla directo con el servidor.
 
@@ -94,7 +95,7 @@ Las acciones de alta y edición usan la misma validación (`leerDatos` en `lib/v
 | `eliminarOrden` | Borrado desde `/ordenes/[id]` |
 | `cambiarEstado` | Botón de avance en el listado |
 
-El borrado pide confirmación con `window.confirm`, por eso `components/boton-eliminar.tsx` es el único componente de cliente del proyecto.
+Hay **dos componentes de cliente**, los mínimos para la UX: `components/form-orden.tsx` (`useActionState` para mostrar el error de validación y el estado "Guardando...") y `components/boton-eliminar.tsx` (`window.confirm` antes de borrar). Todo lo demás se renderiza en el servidor.
 
 ## Cambio rápido de estado
 
@@ -129,7 +130,7 @@ Publicada en Vercel (<https://taller-mecanico-rust.vercel.app>), conectada al re
 
 ## Decisiones y alcance
 
-- **Server actions en vez de una API REST:** el formulario habla directo con el servidor; menos código y sin estado del lado del cliente.
+- **Server actions en vez de una API REST:** el formulario habla directo con el servidor; menos código, y JavaScript de cliente solo donde aporta UX (el mensaje de error y el `confirm` de borrado).
 - **Una sola base (Neon) para local y producción:** Vercel no conserva archivos entre requests, así que SQLite servía para aprender pero no para publicar.
 - **Filtros en la URL:** `?estado=...` es compartible y no necesita JavaScript.
 - **Fuera del MVP a propósito:** facturación electrónica (SII), multi-sucursal, control de costos de inventario e integración con la API de WhatsApp. Mantener un solo flujo permite que el proyecto sea legible y terminable.
@@ -146,8 +147,9 @@ Publicada en Vercel (<https://taller-mecanico-rust.vercel.app>), conectada al re
 | v6 | Deploy en Vercel y login mínimo para la demo pública |
 | v7 | Validación centralizada y tests unitarios |
 | v8 | Botones para avanzar el estado desde el listado |
+| v9 | Errores de validación dentro del formulario (`useActionState`) |
 
 ## Próximos pasos
 
 1. Mostrar el proyecto a un taller real y ajustar según su feedback.
-2. Errores legibles dentro del formulario en vez de la página de error de Next.
+2. Si el taller lo necesita, sumar un link `wa.me` para avisar al cliente cuando su orden esté lista (sin API de WhatsApp).

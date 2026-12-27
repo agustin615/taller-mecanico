@@ -1,8 +1,14 @@
+"use client";
+
 import Link from "next/link";
+import { useActionState } from "react";
 import { ESTADOS, type Orden } from "@/lib/ordenes";
+import type { EstadoFormulario } from "@/lib/validacion";
 
 // Formulario compartido por el alta y la edición.
 // Si un campo cambia, se cambia acá y listo: no hay dos copias.
+// Es componente de cliente por `useActionState`: muestra el error
+// devuelto por la server action sin salir de la página.
 
 const estiloCampo =
   "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15";
@@ -10,15 +16,17 @@ const estiloCampo =
 const estiloEtiqueta = "mb-1.5 block text-[13px] font-semibold text-slate-500";
 
 type Props = {
-  accion: (formData: FormData) => Promise<void>;
+  accion: (previo: EstadoFormulario, formData: FormData) => Promise<EstadoFormulario>;
   textoBoton: string;
   orden?: Orden;
 };
 
 export function FormOrden({ accion, textoBoton, orden }: Props) {
+  const [estado, formAction, pendiente] = useActionState(accion, { error: null });
+
   return (
     <form
-      action={accion}
+      action={formAction}
       className="mt-6 grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-6 sm:grid-cols-2"
     >
       {/* En la edición viaja el id escondido para saber qué fila actualizar. */}
@@ -112,6 +120,15 @@ export function FormOrden({ accion, textoBoton, orden }: Props) {
         />
       </div>
 
+      {estado.error && (
+        <p
+          role="alert"
+          className="rounded-[10px] bg-red-50 px-4 py-3 text-[13px] text-red-700 sm:col-span-2"
+        >
+          {estado.error}
+        </p>
+      )}
+
       <div className="mt-2 flex justify-end gap-3 sm:col-span-2">
         <Link
           href="/"
@@ -121,9 +138,10 @@ export function FormOrden({ accion, textoBoton, orden }: Props) {
         </Link>
         <button
           type="submit"
-          className="rounded-[10px] bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+          disabled={pendiente}
+          className="rounded-[10px] bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
         >
-          {textoBoton}
+          {pendiente ? "Guardando..." : textoBoton}
         </button>
       </div>
     </form>

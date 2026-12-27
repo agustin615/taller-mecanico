@@ -11,7 +11,7 @@ import {
 } from "@/lib/auth";
 import { esEstado } from "@/lib/ordenes";
 import { prisma } from "@/lib/prisma";
-import { leerDatos, leerId } from "@/lib/validacion";
+import { leerDatos, leerId, type EstadoFormulario } from "@/lib/validacion";
 
 // Se ejecutan en el servidor cuando alguien envía un formulario.
 // Validan los datos, tocan la base y vuelven a la lista.
@@ -54,32 +54,61 @@ export async function salir() {
   redirect("/login");
 }
 
-export async function crearOrden(formData: FormData) {
+function mensajeError(error: unknown) {
+  return error instanceof Error ? error.message : "No se pudo procesar el formulario.";
+}
+
+// El primer parámetro lo exige `useActionState` (estado anterior del formulario).
+// En vez de lanzar un error que muestra la página de error de Next,
+// devuelve el mensaje para pintarlo al lado de los campos.
+export async function crearOrden(
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
   await exigirSesion();
 
-  const datos = leerDatos(formData);
+  let datos;
+  try {
+    datos = leerDatos(formData);
+  } catch (error) {
+    return { error: mensajeError(error) };
+  }
 
-  await prisma.orden.create({
-    data: {
-      ...datos,
-      ingreso: new Date(),
-    },
-  });
+  try {
+    await prisma.orden.create({
+      data: {
+        ...datos,
+        ingreso: new Date(),
+      },
+    });
+  } catch {
+    return { error: "No se pudo guardar la orden. Intenta de nuevo." };
+  }
 
   revalidatePath("/");
   redirect("/");
 }
 
-export async function actualizarOrden(formData: FormData) {
+export async function actualizarOrden(
+  _previo: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
   await exigirSesion();
 
-  const id = leerId(formData);
-  const datos = leerDatos(formData);
+  let id: number;
+  let datos;
+  try {
+    id = leerId(formData);
+    datos = leerDatos(formData);
+  } catch (error) {
+    return { error: mensajeError(error) };
+  }
 
-  await prisma.orden.update({
-    where: { id },
-    data: datos,
-  });
+  try {
+    await prisma.orden.update({ where: { id }, data: datos });
+  } catch {
+    return { error: "No se pudo guardar la orden. Intenta de nuevo." };
+  }
 
   revalidatePath("/");
   revalidatePath(`/ordenes/${id}`);
