@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { salir } from "./actions";
+import { cambiarEstado, salir } from "./actions";
 import { formatearFecha, formatearMonto } from "@/lib/formato";
-import { ESTADOS, esEstado, type Estado, type Orden } from "@/lib/ordenes";
+import { ESTADOS, SIGUIENTE_ESTADO, esEstado, type Estado, type Orden } from "@/lib/ordenes";
 import { prisma } from "@/lib/prisma";
 
 // Esta página lee el filtro desde la URL (?estado=...) y consulta la base
@@ -115,7 +115,7 @@ export default async function Page(props: PageProps<"/">) {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-sm">
+          <table className="w-full min-w-[1020px] text-sm">
             <thead className="bg-slate-50/70 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-5 py-2.5 text-left font-semibold">Patente</th>
@@ -161,12 +161,31 @@ export default async function Page(props: PageProps<"/">) {
                     {formatearFecha(o.ingreso)}
                   </td>
                   <td className="px-5 py-3.5 text-right">
-                    <Link
-                      href={`/ordenes/${o.id}`}
-                      className="text-[13px] font-semibold text-blue-700 hover:underline"
-                    >
-                      Editar
-                    </Link>
+                    <div className="flex items-center justify-end gap-3">
+                      {SIGUIENTE_ESTADO[o.estado] && (
+                        <form action={cambiarEstado}>
+                          <input type="hidden" name="id" value={o.id} />
+                          <input
+                            type="hidden"
+                            name="estado"
+                            value={SIGUIENTE_ESTADO[o.estado]!.estado}
+                          />
+                          <button
+                            type="submit"
+                            className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                          >
+                            {SIGUIENTE_ESTADO[o.estado]!.texto}
+                          </button>
+                        </form>
+                      )}
+
+                      <Link
+                        href={`/ordenes/${o.id}`}
+                        className="text-[13px] font-semibold text-blue-700 hover:underline"
+                      >
+                        Editar
+                      </Link>
+                    </div>
                   </td>
                 </tr>
               ))}

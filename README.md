@@ -27,7 +27,7 @@ Abrir <http://localhost:3000>.
 | `app/ordenes/nueva/page.tsx` | Página de nueva orden |
 | `app/ordenes/[id]/page.tsx` | Página de edición y borrado |
 | `app/not-found.tsx` | Pantalla 404 |
-| `app/actions.ts` | Server actions: crear, actualizar, eliminar, entrar y salir |
+| `app/actions.ts` | Server actions: crear, actualizar, eliminar, cambiar estado, entrar y salir |
 | `app/login/page.tsx` | Pantalla de entrada a la demo |
 | `proxy.ts` | Redirige a `/login` si no hay sesión |
 | `components/form-orden.tsx` | Formulario compartido por alta y edición |
@@ -84,6 +84,12 @@ Las tres acciones usan la misma validación (`leerDatos`), así las reglas viven
 
 El borrado pide confirmación con `window.confirm`, por eso `components/boton-eliminar.tsx` es el único componente de cliente del proyecto.
 
+## Cambio rápido de estado
+
+Desde el listado, cada orden tiene un botón que la hace avanzar un paso (`En espera → En reparación → Listo → Entregado`) mediante la server action `cambiarEstado`. No hace falta entrar a editar ni hay JavaScript de cliente: el botón envía `id` y el estado siguiente, y la acción vuelve a validar ambos antes de actualizar. `Editar` sigue sirviendo para elegir cualquier estado directamente.
+
+El flujo vive en `lib/ordenes.ts` (`SIGUIENTE_ESTADO`) y tiene tests propios en `tests/ordenes.test.ts`.
+
 ## Login de la demo
 
 La app está publicada, así que tiene una puerta simple para que un visitante no borre los datos de ejemplo al abrir el link:
@@ -101,7 +107,7 @@ Las credenciales están a la vista en `/login` a propósito. Al entrar, `entrar`
 npm test
 ```
 
-Usa el runner incluido en Node (`node --test` vía `tsx`), sin dependencias nuevas ni base de datos. Cubre las reglas de validación de órdenes (`lib/validacion.ts`), las credenciales y el chequeo de redirecciones seguras (`lib/auth.ts`).
+Usa el runner incluido en Node (`node --test` vía `tsx`), sin dependencias nuevas ni base de datos. Cubre las reglas de validación de órdenes (`lib/validacion.ts`), los estados y transiciones (`lib/ordenes.ts`), y las credenciales y redirecciones seguras (`lib/auth.ts`).
 
 ## Deploy
 
@@ -118,8 +124,9 @@ Publicada en Vercel (<https://taller-mecanico-rust.vercel.app>), conectada al re
 | v5 | PostgreSQL en Neon (misma base en local y en producción) |
 | v6 | Deploy en Vercel y login mínimo para la demo pública |
 | v7 | Validación centralizada y tests unitarios |
+| v8 | Botones para avanzar el estado desde el listado |
 
 ## Próximos pasos
 
-1. Botones para cambiar el estado de una orden desde el listado.
-2. Mostrar el proyecto a un taller real y ajustar según su feedback.
+1. Mostrar el proyecto a un taller real y ajustar según su feedback.
+2. Errores legibles dentro del formulario en vez de la página de error de Next.

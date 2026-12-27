@@ -21,8 +21,16 @@ export const ESTADOS: Record<Estado, string> = {
 };
 
 export function esEstado(valor: string): valor is Estado {
-  return valor in ESTADOS;
+  return Object.hasOwn(ESTADOS, valor);
 }
+
+// Paso siguiente del flujo del taller. `entregado` no tiene siguiente.
+// Estos botones permiten avanzar sin entrar a la página de edición.
+export const SIGUIENTE_ESTADO: Partial<Record<Estado, { estado: Estado; texto: string }>> = {
+  "en-espera": { estado: "en-reparacion", texto: "Iniciar reparación" },
+  "en-reparacion": { estado: "listo", texto: "Marcar listo" },
+  listo: { estado: "entregado", texto: "Entregar" },
+};
 
 // Datos que se cargan la primera vez con `npx prisma db seed`.
 // Las fechas van al mediodía UTC para que no se corran de día

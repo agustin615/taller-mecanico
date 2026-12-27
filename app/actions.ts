@@ -9,6 +9,7 @@ import {
   credencialesValidas,
   destinoSeguro,
 } from "@/lib/auth";
+import { esEstado } from "@/lib/ordenes";
 import { prisma } from "@/lib/prisma";
 import { leerDatos, leerId } from "@/lib/validacion";
 
@@ -94,4 +95,21 @@ export async function eliminarOrden(formData: FormData) {
 
   revalidatePath("/");
   redirect("/");
+}
+
+// Avanza una orden al siguiente estado desde el listado.
+// No redirige: se queda en la misma página (y conserva el filtro de la URL).
+export async function cambiarEstado(formData: FormData) {
+  await exigirSesion();
+
+  const id = leerId(formData);
+  const estado = String(formData.get("estado") ?? "");
+
+  if (!esEstado(estado)) {
+    throw new Error("El estado no es válido.");
+  }
+
+  await prisma.orden.update({ where: { id }, data: { estado } });
+
+  revalidatePath("/");
 }
