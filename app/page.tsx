@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cambiarEstado, salir } from "./actions";
 import { EnlaceWhatsapp } from "@/components/enlace-whatsapp";
+import { coincideBusqueda } from "@/lib/busqueda";
 import { formatearFecha, formatearMonto } from "@/lib/formato";
 import { ESTADOS, SIGUIENTE_ESTADO, esEstado, type Estado, type Orden } from "@/lib/ordenes";
 import { prisma } from "@/lib/prisma";
@@ -25,10 +26,11 @@ const ESTILO_ESTADO: Record<Estado, string> = {
 };
 
 export default async function Page(props: PageProps<"/">) {
-  const { estado } = await props.searchParams;
+  const { estado, q } = await props.searchParams;
 
   const filtro: "todas" | Estado =
     typeof estado === "string" && esEstado(estado) ? estado : "todas";
+  const consulta = typeof q === "string" ? q.trim().slice(0, 80) : "";
 
   const filas = await prisma.orden.findMany({ orderBy: { id: "desc" } });
 
@@ -37,7 +39,18 @@ export default async function Page(props: PageProps<"/">) {
     estado: esEstado(fila.estado) ? fila.estado : "en-espera",
   }));
 
-  const lista = filtro === "todas" ? ordenes : ordenes.filter((o) => o.estado === filtro);
+  const lista = ordenes
+    .filter((o) => filtro === "todas" || o.estado === filtro)
+    .filter((o) => coincideBusqueda(o, consulta));
+
+  // Los links de estado conservan la búsqueda actual.
+  function hrefFiltro(clave: "todas" | Estado) {
+    const params = new URLSearchParams();
+    if (clave !== "todas") params.set("estado", clave);
+    if (consulta) params.set("q", consulta);
+    const cadena = params.toString();
+    return cadena ? `/?${cadena}` : "/";
+  }
 
   const abiertas = ordenes.filter(
     (o) => o.estado === "en-espera" || o.estado === "en-reparacion",
@@ -101,7 +114,7 @@ export default async function Page(props: PageProps<"/">) {
               return (
                 <Link
                   key={op.clave}
-                  href={op.clave === "todas" ? "/" : `/?estado=${op.clave}`}
+                  href={hrefFiltro(op.clave)}
                   className={`rounded-full border px-3 py-1 text-[13px] transition ${
                     activo
                       ? "border-slate-900 bg-slate-900 text-white"
@@ -113,6 +126,39 @@ export default async function Page(props: PageProps<"/">) {
               );
             })}
           </nav>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3">
+          {/* GET simple: la búsqueda vive en la URL y no necesita JavaScript de cliente. */}
+          <form action="/" method="get" className="flex w-full max-w-md items-center gap-2">
+            {filtro !== "todas" && <input type="hidden" name="estado" value={filtro} />}
+            <input
+              type="search"
+              name="q"
+              defaultValue={consulta}
+              placeholder="Buscar por patente o cliente..."
+              aria-label="Buscar por patente o cliente"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none focus:border-blue-600 focus:ring-3 focus:ring-blue-600/15"
+            />
+            <button
+              type="submit"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Buscar
+            </button>
+            {consulta && (
+              <Link
+                href={filtro === "todas" ? "/" : `/?estado=${filtro}`}
+                className="text-xs text-slate-500 hover:underline"
+              >
+                Limpiar
+              </Link>
+            )}
+          </form>
+
+          <p className="text-xs text-slate-400">
+            {lista.length} de {ordenes.length} órdenes
+          </p>
         </div>
 
         <div className="overflow-x-auto">
@@ -133,7 +179,9 @@ export default async function Page(props: PageProps<"/">) {
               {lista.length === 0 && (
                 <tr>
                   <td colSpan={8} className="px-5 py-10 text-center text-slate-500">
-                    No hay órdenes en este estado.
+                    {consulta
+                      ? `No hay órdenes que coincidan con "${consulta}".`
+                      : "No hay órdenes en este estado."}
                   </td>
                 </tr>
               )}

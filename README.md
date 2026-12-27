@@ -8,7 +8,7 @@ Un solo flujo, bien resuelto: registrar la entrada de un vehículo, seguir su re
 
 ## Qué hace
 
-- Listado de órdenes con resumen (abiertas, en reparación, listas, facturado) y filtros por estado por URL.
+- Listado de órdenes con resumen (abiertas, en reparación, listas, facturado), filtros por estado y búsqueda por patente o cliente, todo por URL.
 - Alta y edición con un formulario compartido, validación centralizada y errores mostrados dentro del formulario.
 - Avance de estado en un clic desde la tabla: `En espera → En reparación → Listo → Entregado`.
 - Aviso al cliente por WhatsApp (`wa.me`) cuando la orden queda *Listo*, con el mensaje ya redactado.
@@ -46,6 +46,7 @@ Abrir <http://localhost:3000>.
 | `components/enlace-whatsapp.tsx` | Link de aviso cuando la orden está lista |
 | `lib/auth.ts` | Credenciales de la demo y nombre de la cookie |
 | `lib/validacion.ts` | Validación pura de formularios (sin Next ni base de datos) |
+| `lib/busqueda.ts` | Normalización y coincidencia de la búsqueda |
 | `lib/prisma.ts` | Conexión única a la base de datos |
 | `lib/ordenes.ts` | Tipos (`Orden`, `Estado`) y datos de ejemplo |
 | `lib/formato.ts` | Formateo de montos y fechas |
@@ -125,7 +126,7 @@ Las credenciales están a la vista en `/login` a propósito. Al entrar, `entrar`
 npm test
 ```
 
-Usa el runner incluido en Node (`node --test` vía `tsx`), sin dependencias nuevas ni base de datos. Cubre las reglas de validación de órdenes (`lib/validacion.ts`), los estados y transiciones (`lib/ordenes.ts`), el mensaje y link de WhatsApp (`lib/whatsapp.ts`), y las credenciales y redirecciones seguras (`lib/auth.ts`).
+Usa el runner incluido en Node (`node --test` vía `tsx`), sin dependencias nuevas ni base de datos. Cubre las reglas de validación de órdenes (`lib/validacion.ts`), los estados y transiciones (`lib/ordenes.ts`), la búsqueda (`lib/busqueda.ts`), el mensaje y link de WhatsApp (`lib/whatsapp.ts`), y las credenciales y redirecciones seguras (`lib/auth.ts`).
 
 ## Deploy
 
@@ -137,7 +138,7 @@ Publicada en Vercel (<https://taller-mecanico-rust.vercel.app>), conectada al re
 
 - **Server actions en vez de una API REST:** el formulario habla directo con el servidor; menos código, y JavaScript de cliente solo donde aporta UX (el mensaje de error y el `confirm` de borrado).
 - **Una sola base (Neon) para local y producción:** Vercel no conserva archivos entre requests, así que SQLite servía para aprender pero no para publicar.
-- **Filtros en la URL:** `?estado=...` es compartible y no necesita JavaScript.
+- **Filtros y búsqueda en la URL:** `?estado=...` y `?q=...` son compartibles, combinables y no necesitan JavaScript de cliente; la normalización (tildes y mayúsculas) vive en `lib/busqueda.ts`.
 - **Fuera del MVP a propósito:** facturación electrónica (SII), multi-sucursal, control de costos de inventario e integración con la API de WhatsApp (para avisar al cliente alcanza con un link `wa.me`, sin credenciales ni aprobación de Meta). Mantener un solo flujo permite que el proyecto sea legible y terminable.
 
 ## Historial
@@ -155,9 +156,9 @@ Publicada en Vercel (<https://taller-mecanico-rust.vercel.app>), conectada al re
 | v9 | Errores de validación dentro del formulario (`useActionState`) |
 | v10 | Limpieza: rótulo de facturado, fechas con año y validación estricta de transiciones |
 | v11 | Aviso al cliente por WhatsApp con link `wa.me` |
+| v12 | Búsqueda por patente o cliente por URL, combinable con los filtros |
 
 ## Próximos pasos
 
-1. Buscador por patente o cliente en el listado (por URL, sin JavaScript de cliente).
-2. Comprobante imprimible de cada orden (`@media print`, sin librerías).
-3. Preparar qué contar en una entrevista sobre las decisiones del proyecto.
+1. Comprobante imprimible de cada orden (`@media print`, sin librerías).
+2. Preparar qué contar en una entrevista sobre las decisiones del proyecto.
