@@ -11,6 +11,7 @@ Un solo flujo, bien resuelto: registrar la entrada de un vehículo, seguir su re
 - Listado de órdenes con resumen (abiertas, en reparación, listas, facturado) y filtros por estado por URL.
 - Alta y edición con un formulario compartido, validación centralizada y errores mostrados dentro del formulario.
 - Avance de estado en un clic desde la tabla: `En espera → En reparación → Listo → Entregado`.
+- Aviso al cliente por WhatsApp (`wa.me`) cuando la orden queda *Listo*, con el mensaje ya redactado.
 - Borrado con confirmación.
 - Login mínimo de demo para que un visitante no destruya los datos de ejemplo.
 
@@ -42,11 +43,13 @@ Abrir <http://localhost:3000>.
 | `proxy.ts` | Redirige a `/login` si no hay sesión |
 | `components/form-orden.tsx` | Formulario compartido por alta y edición |
 | `components/boton-eliminar.tsx` | Botón de borrar con confirmación |
+| `components/enlace-whatsapp.tsx` | Link de aviso cuando la orden está lista |
 | `lib/auth.ts` | Credenciales de la demo y nombre de la cookie |
 | `lib/validacion.ts` | Validación pura de formularios (sin Next ni base de datos) |
 | `lib/prisma.ts` | Conexión única a la base de datos |
 | `lib/ordenes.ts` | Tipos (`Orden`, `Estado`) y datos de ejemplo |
 | `lib/formato.ts` | Formateo de montos y fechas |
+| `lib/whatsapp.ts` | Mensaje y link `wa.me` para avisar al cliente |
 | `prisma/schema.prisma` | Modelo de datos |
 | `prisma/seed.ts` | Carga inicial de datos |
 | `prisma7.config.ts` | Configuración del CLI de Prisma |
@@ -103,6 +106,8 @@ Desde el listado, cada orden tiene un botón que la hace avanzar un paso (`En es
 
 El flujo vive en `lib/ordenes.ts` (`SIGUIENTE_ESTADO`) y tiene tests propios en `tests/ordenes.test.ts`.
 
+Cuando la orden llega a **Listo** aparece un link **WhatsApp** en el listado y en la página de edición. Usa `https://wa.me/?text=...` con el mensaje armado en `lib/whatsapp.ts` (cliente, patente, vehículo y monto): abre WhatsApp para elegir el contacto, sin guardar teléfonos ni usar la API oficial.
+
 ## Login de la demo
 
 La app está publicada, así que tiene una puerta simple para que un visitante no borre los datos de ejemplo al abrir el link:
@@ -120,7 +125,7 @@ Las credenciales están a la vista en `/login` a propósito. Al entrar, `entrar`
 npm test
 ```
 
-Usa el runner incluido en Node (`node --test` vía `tsx`), sin dependencias nuevas ni base de datos. Cubre las reglas de validación de órdenes (`lib/validacion.ts`), los estados y transiciones (`lib/ordenes.ts`), y las credenciales y redirecciones seguras (`lib/auth.ts`).
+Usa el runner incluido en Node (`node --test` vía `tsx`), sin dependencias nuevas ni base de datos. Cubre las reglas de validación de órdenes (`lib/validacion.ts`), los estados y transiciones (`lib/ordenes.ts`), el mensaje y link de WhatsApp (`lib/whatsapp.ts`), y las credenciales y redirecciones seguras (`lib/auth.ts`).
 
 ## Deploy
 
@@ -133,7 +138,7 @@ Publicada en Vercel (<https://taller-mecanico-rust.vercel.app>), conectada al re
 - **Server actions en vez de una API REST:** el formulario habla directo con el servidor; menos código, y JavaScript de cliente solo donde aporta UX (el mensaje de error y el `confirm` de borrado).
 - **Una sola base (Neon) para local y producción:** Vercel no conserva archivos entre requests, así que SQLite servía para aprender pero no para publicar.
 - **Filtros en la URL:** `?estado=...` es compartible y no necesita JavaScript.
-- **Fuera del MVP a propósito:** facturación electrónica (SII), multi-sucursal, control de costos de inventario e integración con la API de WhatsApp. Mantener un solo flujo permite que el proyecto sea legible y terminable.
+- **Fuera del MVP a propósito:** facturación electrónica (SII), multi-sucursal, control de costos de inventario e integración con la API de WhatsApp (para avisar al cliente alcanza con un link `wa.me`, sin credenciales ni aprobación de Meta). Mantener un solo flujo permite que el proyecto sea legible y terminable.
 
 ## Historial
 
@@ -149,8 +154,10 @@ Publicada en Vercel (<https://taller-mecanico-rust.vercel.app>), conectada al re
 | v8 | Botones para avanzar el estado desde el listado |
 | v9 | Errores de validación dentro del formulario (`useActionState`) |
 | v10 | Limpieza: rótulo de facturado, fechas con año y validación estricta de transiciones |
+| v11 | Aviso al cliente por WhatsApp con link `wa.me` |
 
 ## Próximos pasos
 
-1. Mostrar el proyecto a un taller real y ajustar según su feedback.
-2. Si el taller lo necesita, sumar un link `wa.me` para avisar al cliente cuando su orden esté lista (sin API de WhatsApp).
+1. Buscador por patente o cliente en el listado (por URL, sin JavaScript de cliente).
+2. Comprobante imprimible de cada orden (`@media print`, sin librerías).
+3. Preparar qué contar en una entrevista sobre las decisiones del proyecto.

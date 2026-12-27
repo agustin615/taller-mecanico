@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { actualizarOrden } from "@/app/actions";
 import { BotonEliminar } from "@/components/boton-eliminar";
+import { EnlaceWhatsapp } from "@/components/enlace-whatsapp";
 import { FormOrden } from "@/components/form-orden";
 import { formatearFecha, formatearMonto } from "@/lib/formato";
 import { esEstado, type Orden } from "@/lib/ordenes";
@@ -44,6 +45,20 @@ export default async function EditarOrden(props: PageProps<"/ordenes/[id]">) {
       </p>
 
       <FormOrden accion={actualizarOrden} orden={orden} textoBoton="Guardar cambios" />
+
+      {orden.estado === "listo" && (
+        <section className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50/40 p-6">
+          <h2 className="text-sm font-semibold text-emerald-800">Avisar al cliente</h2>
+          <p className="mt-1 mb-4 text-sm text-slate-600">
+            Abre WhatsApp con el mensaje ya redactado para que elijas el contacto.
+          </p>
+          <EnlaceWhatsapp
+            orden={orden}
+            texto="Avisar por WhatsApp"
+            className="inline-block rounded-[10px] bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+          />
+        </section>
+      )}
 
       <section className="mt-6 rounded-xl border border-red-200 bg-red-50/40 p-6">
         <h2 className="text-sm font-semibold text-red-800">Eliminar orden</h2>

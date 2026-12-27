@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cambiarEstado, salir } from "./actions";
+import { EnlaceWhatsapp } from "@/components/enlace-whatsapp";
 import { formatearFecha, formatearMonto } from "@/lib/formato";
 import { ESTADOS, SIGUIENTE_ESTADO, esEstado, type Estado, type Orden } from "@/lib/ordenes";
 import { prisma } from "@/lib/prisma";
@@ -115,7 +116,7 @@ export default async function Page(props: PageProps<"/">) {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1020px] text-sm">
+          <table className="w-full min-w-[1120px] text-sm">
             <thead className="bg-slate-50/70 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-5 py-2.5 text-left font-semibold">Patente</th>
@@ -178,6 +179,8 @@ export default async function Page(props: PageProps<"/">) {
                           </button>
                         </form>
                       )}
+
+                      <EnlaceWhatsapp orden={o} />
 
                       <Link
                         href={`/ordenes/${o.id}`}
